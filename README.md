@@ -32,6 +32,7 @@ the same command again to update.
 | `@` | sidecar | Type the selected files as `@path` into the agent and copy them |
 | Sidecar: Recent Files | command palette | Pick a file changed in the last hour (git-ignored files left out): view it, or send `@path` |
 | `D` | sidecar | Open a drag window ([ripdrag](https://github.com/nik012003/ripdrag)) with the selected files; drop them on the agent pane or any app |
+| drag a file to the agent | sidecar | Release on or past the sidecar's right edge to type `@path` (or the selected files) into the agent's prompt |
 | click `‹ path` | sidecar | Go up a level |
 
 `@` and **Send** type into the terminal the sidecar was opened from and do not

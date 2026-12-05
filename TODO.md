@@ -10,11 +10,13 @@ Blocked: the event needs the agent's shell to report its directory (OSC 7).
 bash and sh on Omarchy do not, and `rex block call -b <block> pwd` returns `{}`.
 Coding agents also stay in one directory, so the gain is small.
 
-## Drag with the mouse
+## Drag a file into any app
 
-Start ripdrag when a file is dragged in the sidecar, as `D` does. yazi lists
-`drag` in `mgr.mouse_events`, but its docs show no handler a component can
-use for it.
+A mouse drag now sends `@path` to the agent only. yazi 26.9 can drag files out
+of the terminal with the kitty drag-and-drop protocol (OSC 72), which the
+sidecar replaces with its own drag (yazi/init.lua, `Root:drag`). Little Arms
+0.1.2 has no OSC 72. Rex Rune 0.16.4 has it, but its drag source is X11 only
+(`platform/x11/drag_source` in the binary), so it would need XWayland.
 
 ## Test the pickers
 

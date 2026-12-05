@@ -24,6 +24,7 @@ rex do -s "$S" -b "$A" sidecar_open >/dev/null; sleep 3
 Y=$(sidecar)
 check "opens a sidecar" '[ -n "$Y" ]'
 check "shows no status bar" '! rex capture -s "$S" -b "$Y" | grep -q " NOR "'
+check "draws the hovered row without rounded caps" '! rex capture -s "$S" -b "$Y" | grep -qF -e $'"'"'\ue0b6'"'"' -e $'"'"'\ue0b4'"'"''
 THEME=$HOME/.local/state/omarchy/current/theme
 if [ -f "$THEME/colors.toml" ]; then
   accent=$(sed -n 's/^accent *= *"#\(......\)".*/\1/p' "$THEME/colors.toml")
@@ -73,6 +74,30 @@ rex send-key -s "$S" -b "$Y" enter >/dev/null; sleep 0.5
 rex send-key -s "$S" -b "$Y" enter >/dev/null; sleep 2
 V=$(block viewer)
 check "renders Markdown with glow" 'cmdlines_in "$V" | grep -q "^glow "'
+
+# Mouse: SGR reports with 1-based column and row; 32 marks a drag with the left button.
+press()   { rex send -s "$S" -b "$Y" $'\e[<0;'"$1;$2M" >/dev/null; sleep 0.3; }
+move()    { rex send -s "$S" -b "$Y" $'\e[<32;'"$1;$2M" >/dev/null; sleep 0.3; }
+release() { rex send -s "$S" -b "$Y" $'\e[<0;'"$1;$2m" >/dev/null; sleep 1.5; }
+close_viewers() { for b in $(block viewer); do rex block close -s "$S" "$b" >/dev/null; done; sleep 0.5; }
+close_viewers
+row=$(rex capture -s "$S" -b "$Y" | grep -n 'notes\.md' | head -1 | cut -d: -f1)
+press 4 "$row"
+check "a mouse press does not open the file" '[ -z "$(block viewer)" ]'
+release 4 "$row"
+check "a click opens the file when the button is released" '[ -n "$(block viewer)" ]'
+close_viewers
+prompt() { rex capture -s "$S" -b "$A" | sed '/^[[:space:]]*$/d' | tail -1; }
+before=$(prompt)
+press 4 "$row"; move 4 $((row + 1)); release 4 $((row + 1))
+check "a drag that ends inside the sidecar opens and sends nothing" '[ -z "$(block viewer)" ] && [ "$(prompt)" = "$before" ]'
+press 4 "$row"; move 20 "$row"; move 120 "$row"; release 200 "$row"
+echo "agent prompt: $(prompt)"
+check "dragging a file out past the right edge sends @path to the agent" '[[ "$(prompt)" == "$before""@notes.md " ]]'
+check "and does not open it" '[ -z "$(block viewer)" ]'
+row=$(rex capture -s "$S" -b "$Y" | grep -n ' src *$' | head -1 | cut -d: -f1)
+press 4 "$row"; release 4 "$row"
+check "a click on a folder enters it" 'rex capture -s "$S" -b "$Y" | head -1 | grep -q "project/src"'
 
 touch -d '2 hours ago' "$FIX/src/main.ts"
 printf 'ignored.log\n' > "$FIX/.gitignore" && touch "$FIX/ignored.log"
