@@ -32,6 +32,11 @@ check "types the selected files into the agent's prompt" '[[ "$line" == *"@notes
 check "does not press Enter" '[ "$(rex capture -s "$S" -b "$A" | grep -c "@notes.md")" = 1 ]'
 check "copies them" '[ "$(paste)" = "@notes.md @README.md " ]'
 
+for k in escape g g; do rex send-key -s "$S" -b "$Y" $k >/dev/null; sleep 0.3; done
+rex send -s "$S" -b "$Y" '@' >/dev/null; sleep 2
+line=$(rex capture -s "$S" -b "$A" | sed '/^[[:space:]]*$/d' | tail -1)
+check "sends a folder as @dir/" '[[ "$line" == *"@README.md @src/ " ]]'
+
 rex do -s "$S" -b "$A" sidecar_open >/dev/null; sleep 1
 check "the same key closes it" '[ -z "$(sidecar)" ]'
 

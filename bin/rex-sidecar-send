@@ -7,10 +7,12 @@ main=${REX_SIDECAR_MAIN_BLOCK:-}
 
 text=""
 for f in "$@"; do
+  slash=""
+  [ -d "$f" ] && slash=/
   case $f in
     "$root"/*) f=${f#"$root"/} ;;
   esac
-  text="$text@$f "
+  text="$text@$f$slash "
 done
 
 printf %s "$text" | "$(dirname "$0")/rex-sidecar-copy" 2>/dev/null || true
