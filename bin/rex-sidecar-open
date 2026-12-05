@@ -23,6 +23,8 @@ fi
 if command -v chafa >/dev/null 2>&1 && file -b --mime-type "$file" | grep -q '^image/'; then
   # Rex terminals draw the kitty graphics protocol; wait for a key, as the pager does.
   set -- sh -c 'chafa -f kitty "$1"; stty -icanon -echo; dd bs=1 count=1 >/dev/null 2>&1' sh "$file"
+elif command -v glow >/dev/null 2>&1 && case $file in *.md|*.markdown|*.MD) true ;; *) false ;; esac; then
+  set -- glow -p "$file"
 elif command -v bat >/dev/null 2>&1; then
   set -- bat --paging=always --style=numbers,header "$file"
 else

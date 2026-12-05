@@ -67,6 +67,12 @@ V=$(block viewer)
 check "opens an image in the viewer" '[ -n "$V" ]'
 check "draws the image with chafa" 'cmdlines_in "$V" | grep -q chafa'
 
+rex send -s "$S" -b "$Y" '/README' >/dev/null; sleep 0.3
+rex send-key -s "$S" -b "$Y" enter >/dev/null; sleep 0.5
+rex send-key -s "$S" -b "$Y" enter >/dev/null; sleep 2
+V=$(block viewer)
+check "renders Markdown with glow" 'cmdlines_in "$V" | grep -q "^glow "'
+
 key() { rex keymap --json | jq -r --arg a "$1" '.bindings[] | select(.action == $a) | .keys[0]'; }
 if [ "$(uname -s)" = Linux ]; then
   check "binds Super+Alt+E on Linux, where Hyprland takes Super+Shift+E" '[ "$(key sidecar_open)" = "alt+cmd+e" ]'
