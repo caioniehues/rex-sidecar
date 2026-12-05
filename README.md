@@ -17,8 +17,9 @@ curl -fsSL https://raw.githubusercontent.com/geminixiang/rex-sidecar/main/instal
 ```
 
 The installer uses Homebrew to add `yazi`, `bat`, and `jq` if they are missing.
-`delta` is used for diffs when it is installed. Run the same command again to
-update.
+`delta` is used for diffs when it is installed. These are optional too: `glow`
+(Markdown), `chafa` (images), `ripdrag` (`D`), and `wl-copy` on Wayland. Run
+the same command again to update.
 
 ## Usage
 
