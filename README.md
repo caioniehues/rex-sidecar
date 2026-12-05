@@ -2,7 +2,7 @@
 
 A mouse-friendly file explorer and viewer for [Rex](https://www.superlogical.com/rex), the terminal multiplexer by [Superlogical](https://www.superlogical.com).
 
-Press `Cmd+Shift+E`. A sidebar opens in the current directory. Click a file
+Press `Cmd+Shift+E` (`Super+Alt+E` on Linux). A sidebar opens in the current directory. Click a file
 to read it next to the sidebar, then press `@` to type it into your coding
 agent's prompt.
 
@@ -24,8 +24,8 @@ update.
 
 | Key | Where | What it does |
 | --- | --- | --- |
-| `Cmd+Shift+E` | any terminal | Open the sidecar next to it, or close it |
-| `Cmd+Shift+Y` | any terminal | Pick a changed file: show its diff, or send `@path` / `@path:line` |
+| `Cmd+Shift+E` (Linux: `Super+Alt+E`) | any terminal | Open the sidecar next to it, or close it |
+| `Cmd+Shift+Y` (Linux: `Super+Alt+Y`) | any terminal | Pick a changed file: show its diff, or send `@path` / `@path:line` |
 | click / `Enter` | sidecar | Read the file in a viewer pane (`bat`, else `less`); `q` closes it |
 | `Space` | sidecar | Select files |
 | `@` | sidecar | Type the selected files as `@path` into the agent and copy them |
@@ -39,6 +39,9 @@ The sidecar and the changes list use the directory of the terminal at the time
 you open them. Paths are relative to it, as coding agents expect.
 
 ## Configure
+
+On Linux the default keys use Alt instead of Shift, because window managers
+such as Hyprland (Omarchy) keep `Super+Shift+E` and `Super+Shift+Y`.
 
 Add options to the `setup` call in `~/.config/rex/init.lua`. For example, `key`
 changes the shortcut:

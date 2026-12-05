@@ -10,6 +10,14 @@ local defaults = {
   viewer_ratio = 70,
 }
 
+-- On Linux, cmd is Super, and window managers such as Hyprland (Omarchy) keep
+-- Super+Shift+E and Super+Shift+Y for themselves.
+local uname = rex.exec({ "uname", "-s" }, { timeout = 5 })
+if uname and uname.ok and uname.stdout:match("^Linux") then
+  defaults.key = "cmd+alt+e"
+  defaults.changes_key = "cmd+alt+y"
+end
+
 local sidecar_of = {}
 local agent_of = {}
 

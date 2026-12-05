@@ -34,4 +34,10 @@ check "copies them" '[ "$(paste)" = "@notes.md @README.md " ]'
 rex do -s "$S" -b "$A" sidecar_open >/dev/null; sleep 1
 check "the same key closes it" '[ -z "$(sidecar)" ]'
 
+key() { rex keymap --json | jq -r --arg a "$1" '.bindings[] | select(.action == $a) | .keys[0]'; }
+if [ "$(uname -s)" = Linux ]; then
+  check "binds Super+Alt+E on Linux, where Hyprland takes Super+Shift+E" '[ "$(key sidecar_open)" = "alt+cmd+e" ]'
+  check "binds Super+Alt+Y on Linux" '[ "$(key sidecar_changes)" = "alt+cmd+y" ]'
+fi
+
 exit $FAIL

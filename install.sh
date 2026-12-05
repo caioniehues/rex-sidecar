@@ -60,4 +60,5 @@ if [ -z "${REX_SIDECAR_NO_RELOAD:-}" ]; then
   rex config reload >/dev/null && say "Reloaded Rex config"
 fi
 
-say "Done. Press Cmd+Shift+E in a Rex terminal."
+if [ "$(uname -s)" = Linux ]; then key=Super+Alt+E; else key=Cmd+Shift+E; fi
+say "Done. Press $key in a Rex terminal."
