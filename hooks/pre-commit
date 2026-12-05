@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs the static checks before each commit (enable with: git config core.hooksPath hooks).
+exec tests/check.sh

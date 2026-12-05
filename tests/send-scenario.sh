@@ -1,24 +1,42 @@
 #!/bin/bash
+# shellcheck disable=SC1010,SC2034  # "rex do" is a command; check() reads variables through eval
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-FIX=$(mktemp -d "${TMPDIR:-/tmp}/rsc.XXXX")/project
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/rsc.XXXX")
+FIX=$TMP/project
 mkdir -p "$FIX/src"
 printf 'a\nb\nc\n' > "$FIX/src/main.ts"
 printf '# Project\n' > "$FIX/README.md"
 git -C "$FIX" init -q && git -C "$FIX" add . && git -C "$FIX" -c user.email=t@t -c user.name=t commit -qm init
 printf 'new\n' > "$FIX/notes.md"
 
+# Rex terminals can lack WAYLAND_DISPLAY; use the compositor's socket.
+if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+  for s in "$XDG_RUNTIME_DIR"/wayland-[0-9]*; do [ -S "$s" ] && { export WAYLAND_DISPLAY=${s##*/}; break; }; done
+fi
+paste() { if command -v pbpaste >/dev/null 2>&1; then pbpaste; else wl-paste -n; fi; }
+
+# The scenario sends to the clipboard; keep the user's clipboard and give it back at exit.
+save_clipboard() {
+  if command -v pbpaste >/dev/null 2>&1; then pbpaste > "$TMP/clipboard"; return; fi
+  CLIP_TYPE=$(wl-paste --list-types 2>/dev/null | head -1)
+  [ -n "$CLIP_TYPE" ] && wl-paste -n -t "$CLIP_TYPE" > "$TMP/clipboard"
+}
+restore_clipboard() {
+  [ -f "$TMP/clipboard" ] || return 0
+  # wl-copy stays in the background to serve the clipboard; detach it from the caller's output.
+  if command -v pbcopy >/dev/null 2>&1; then pbcopy < "$TMP/clipboard"; else wl-copy -t "$CLIP_TYPE" < "$TMP/clipboard" >/dev/null 2>&1; fi
+}
+CLIP_TYPE=
+save_clipboard
+
 S=$(rex new rex-sidecar-test -c "$FIX" --json -- sh -i | jq -r .session_id)
-trap 'rex kill "$S" >/dev/null 2>&1' EXIT
+trap 'rex kill "$S" >/dev/null 2>&1; restore_clipboard; rm -rf "$TMP"' EXIT
 A=$(rex block list -s "$S" --json | jq -r '.blocks[0].block_id')
 sidecar() { rex block list -s "$S" --json | jq -r '.blocks[] | select(.label == "sidecar") | .block_id'; }
 FAIL=0
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; FAIL=1; fi; }
-paste() {
-  if command -v pbpaste >/dev/null 2>&1; then pbpaste; return; fi
-  WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-$(basename "$(ls -d "$XDG_RUNTIME_DIR"/wayland-[0-9]* | grep -v lock | head -1)")} wl-paste -n
-}
 
 rex do -s "$S" -b "$A" sidecar_open >/dev/null; sleep 3
 Y=$(sidecar)
