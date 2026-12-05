@@ -55,6 +55,12 @@ require("rex-sidecar").setup{
 }
 ```
 
+## Omarchy
+
+On [Omarchy](https://omarchy.org) the installer links a theme template into
+`~/.config/omarchy/themed/`. Each `omarchy theme set` then writes the sidecar
+colours, and the next sidecar opens in the new theme.
+
 ## Why it works this way
 
 - The agent is the terminal you opened the sidecar from. Rex keeps that block's

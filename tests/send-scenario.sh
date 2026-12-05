@@ -23,6 +23,12 @@ rex do -s "$S" -b "$A" sidecar_open >/dev/null; sleep 3
 Y=$(sidecar)
 check "opens a sidecar" '[ -n "$Y" ]'
 check "shows no status bar" '! rex capture -s "$S" -b "$Y" | grep -q " NOR "'
+THEME=$HOME/.local/state/omarchy/current/theme
+if [ -f "$THEME/colors.toml" ]; then
+  accent=$(sed -n 's/^accent *= *"#\(......\)".*/\1/p' "$THEME/colors.toml")
+  rgb=$(printf '%d, *%d, *%d' 0x${accent:0:2} 0x${accent:2:2} 0x${accent:4:2})
+  check "colours the path with the Omarchy accent" 'rex capture --format html -s "$S" -b "$Y" | grep "&#8249;" | grep -qiE "#$accent|rgb\($rgb\)"'
+fi
 
 for k in j space space; do rex send-key -s "$S" -b "$Y" $k >/dev/null; sleep 0.3; done
 rex send -s "$S" -b "$Y" '@' >/dev/null; sleep 2

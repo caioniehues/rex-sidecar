@@ -17,6 +17,7 @@ elif [ -d "$target" ]; then
   rm -rf "$target"
 fi
 rm -rf /tmp/rex-sidecar-"$(id -u)"-*
+rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/themed/yazi-sidecar.toml.tpl"
 
 if [ -z "${REX_SIDECAR_NO_RELOAD:-}" ]; then
   rex config reload >/dev/null

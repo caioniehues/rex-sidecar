@@ -48,6 +48,14 @@ fi
 say "Installing yazi plugins"
 YAZI_CONFIG_HOME="$target/yazi" ya pkg install >/dev/null 2>&1
 
+omarchy_themed=${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/themed
+if [ -d "$omarchy_themed" ]; then
+  say "Using the Omarchy theme colours"
+  ln -sfn "$target/yazi/omarchy-theme.toml.tpl" "$omarchy_themed/yazi-sidecar.toml.tpl"
+  ln -sfn "$HOME/.local/state/omarchy/current/theme/yazi-sidecar.toml" "$target/yazi/theme.toml"
+  [ -e "$target/yazi/theme.toml" ] || say "Apply your theme again (omarchy theme set) to create the sidecar colours"
+fi
+
 touch "$config"
 if grep -qF 'require("rex-sidecar")' "$config"; then
   say "$config already loads rex-sidecar"
