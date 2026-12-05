@@ -55,6 +55,11 @@ rex do -s "$S" -b "$A" sidecar_open >/dev/null; sleep 3
 Y=$(sidecar)
 yazi_pid=$(for p in $(pids_in "$Y"); do [ "$(cat /proc/$p/comm)" = yazi ] && echo $p; done)
 check "gives the sidecar the Wayland display" 'grep -qsz "^WAYLAND_DISPLAY=wayland-" /proc/$yazi_pid/environ'
+if command -v ripdrag >/dev/null 2>&1; then
+  rex send -s "$S" -b "$Y" 'D' >/dev/null; sleep 1
+  check "D opens a drag window with the hovered folder" 'cmdlines_in "$Y" | grep -q "^ripdrag .*/src "'
+  for p in $(pids_in "$Y"); do [ "$(cat /proc/$p/comm)" = ripdrag ] && kill $p; done
+fi
 rex send -s "$S" -b "$Y" '/pic' >/dev/null; sleep 0.3
 rex send-key -s "$S" -b "$Y" enter >/dev/null; sleep 0.5
 rex send-key -s "$S" -b "$Y" enter >/dev/null; sleep 2

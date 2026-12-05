@@ -2,3 +2,9 @@
 on = "@"
 run = 'shell --orphan -- "$REX_SIDECAR_SEND" %s'
 desc = "Send selected files to the agent"
+
+# Replaces yazi's permanent delete; drop the files on the agent pane (or any app).
+[[mgr.prepend_keymap]]
+on = "D"
+run = 'shell --orphan -- ripdrag -x -A %s'
+desc = "Drag selected files out of the terminal"
