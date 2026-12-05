@@ -22,6 +22,7 @@ paste() {
 rex do -s "$S" -b "$A" sidecar_open >/dev/null; sleep 3
 Y=$(sidecar)
 check "opens a sidecar" '[ -n "$Y" ]'
+check "shows no status bar" '! rex capture -s "$S" -b "$Y" | grep -q " NOR "'
 
 for k in j space space; do rex send-key -s "$S" -b "$Y" $k >/dev/null; sleep 0.3; done
 rex send -s "$S" -b "$Y" '@' >/dev/null; sleep 2

@@ -2,6 +2,10 @@ pcall(function()
 	require("git"):setup { order = 1500 }
 end)
 
+pcall(function()
+	require("no-status"):setup()
+end)
+
 function Entity:click(event, up)
 	if up or not (event.is_left or event.is_right) then
 		return
