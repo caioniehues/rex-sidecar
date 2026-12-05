@@ -35,6 +35,22 @@ check "copies them" '[ "$(paste)" = "@notes.md @README.md " ]'
 rex do -s "$S" -b "$A" sidecar_open >/dev/null; sleep 1
 check "the same key closes it" '[ -z "$(sidecar)" ]'
 
+# The processes that run in block $1: Rex sets REX_BLOCK in each terminal.
+pids_in() { grep -lsxF "REX_BLOCK=$1" --null-data /proc/[0-9]*/environ | cut -d/ -f3; }
+cmdlines_in() { for p in $(pids_in "$1"); do tr '\0' ' ' < /proc/$p/cmdline; echo; done; }
+block() { rex block list -s "$S" --json | jq -r --arg l "$1" '.blocks[] | select(.label == $l) | .block_id'; }
+printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' | base64 -d > "$FIX/pic.png"
+rex do -s "$S" -b "$A" sidecar_open >/dev/null; sleep 3
+Y=$(sidecar)
+yazi_pid=$(for p in $(pids_in "$Y"); do [ "$(cat /proc/$p/comm)" = yazi ] && echo $p; done)
+check "gives the sidecar the Wayland display" 'grep -qsz "^WAYLAND_DISPLAY=wayland-" /proc/$yazi_pid/environ'
+rex send -s "$S" -b "$Y" '/pic' >/dev/null; sleep 0.3
+rex send-key -s "$S" -b "$Y" enter >/dev/null; sleep 0.5
+rex send-key -s "$S" -b "$Y" enter >/dev/null; sleep 2
+V=$(block viewer)
+check "opens an image in the viewer" '[ -n "$V" ]'
+check "draws the image with chafa" 'cmdlines_in "$V" | grep -q chafa'
+
 key() { rex keymap --json | jq -r --arg a "$1" '.bindings[] | select(.action == $a) | .keys[0]'; }
 if [ "$(uname -s)" = Linux ]; then
   check "binds Super+Alt+E on Linux, where Hyprland takes Super+Shift+E" '[ "$(key sidecar_open)" = "alt+cmd+e" ]'

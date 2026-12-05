@@ -8,12 +8,16 @@ linemode = "none"
 [opener]
 sidecar = [{ run = '"$REX_SIDECAR_BIN" %s1', orphan = true, desc = "Open in Rex viewer" }]
 enter = [{ run = 'ya emit enter', orphan = true, desc = "Enter directory" }]
-system = [{ run = 'open %s', orphan = true, desc = "Open with system app" }]
+system = [
+  { run = 'open %s', orphan = true, desc = "Open with system app", for = "macos" },
+  { run = 'xdg-open %s1', orphan = true, desc = "Open with system app", for = "linux" },
+]
 
 [open]
 prepend_rules = [
   { mime = "folder/*", use = "enter" },
-  { mime = "{image,audio,video}/*", use = ["system", "sidecar"] },
+  { mime = "image/*", use = ["sidecar", "system"] },
+  { mime = "{audio,video}/*", use = ["system", "sidecar"] },
   { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,pdf}", use = ["system", "sidecar"] },
   { url = "*", use = "sidecar" },
 ]

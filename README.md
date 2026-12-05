@@ -26,7 +26,7 @@ update.
 | --- | --- | --- |
 | `Cmd+Shift+E` (Linux: `Super+Alt+E`) | any terminal | Open the sidecar next to it, or close it |
 | `Cmd+Shift+Y` (Linux: `Super+Alt+Y`) | any terminal | Pick a changed file: show its diff, or send `@path` / `@path:line` |
-| click / `Enter` | sidecar | Read the file in a viewer pane (`bat`, else `less`); `q` closes it |
+| click / `Enter` | sidecar | Read the file in a viewer pane (`bat`, else `less`; images with `chafa`); `q` closes it |
 | `Space` | sidecar | Select files |
 | `@` | sidecar | Type the selected files as `@path` into the agent and copy them |
 | click `‹ path` | sidecar | Go up a level |
