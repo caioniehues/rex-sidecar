@@ -14,8 +14,8 @@ local defaults = {
 -- Super+Shift+E and Super+Shift+Y for themselves.
 local uname = rex.exec({ "uname", "-s" }, { timeout = 5 })
 if uname and uname.ok and uname.stdout:match("^Linux") then
-  defaults.key = "cmd+alt+e"
-  defaults.changes_key = "cmd+alt+y"
+  defaults.key = "super+alt+e"
+  defaults.changes_key = "super+alt+y"
 end
 
 local sidecar_of = {}
@@ -248,11 +248,17 @@ function M.setup(opts)
     end,
   }
 
+  -- Bind functions, not action names: Little Arms runs a key bound to a
+  -- function, but not a key bound to a custom action name.
   if opts.key then
-    rex.bind(opts.key, "sidecar_open")
+    rex.bind(opts.key, function(ctx)
+      return toggle(ctx, opts)
+    end)
   end
   if opts.changes_key then
-    rex.bind(opts.changes_key, "sidecar_changes")
+    rex.bind(opts.changes_key, function(ctx)
+      return changes(ctx)
+    end)
   end
 end
 

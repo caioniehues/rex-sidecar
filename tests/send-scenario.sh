@@ -86,10 +86,10 @@ check "(setup) no viewer is open" '[ -z "$(block viewer)" ]'
 env -i HOME="$HOME" PATH="$PATH" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" REX_BLOCK="$A" "$ROOT/bin/rex-sidecar-open" "$FIX/notes.md" >/dev/null; sleep 1
 check "opens a viewer next to the agent from outside a terminal (Recent Files > View)" '[ -n "$(block viewer)" ]'
 
-key() { rex keymap --json | jq -r --arg a "$1" '.bindings[] | select(.action == $a) | .keys[0]'; }
+keys=$(rex keymap --json | jq -r '.bindings[] | select(.source | test("rex-sidecar")) | "\(.keys[0]) \(.action)"')
 if [ "$(uname -s)" = Linux ]; then
-  check "binds Super+Alt+E on Linux, where Hyprland takes Super+Shift+E" '[ "$(key sidecar_open)" = "alt+cmd+e" ]'
-  check "binds Super+Alt+Y on Linux" '[ "$(key sidecar_changes)" = "alt+cmd+y" ]'
+  check "binds Super+Alt+E on Linux, where Hyprland takes Super+Shift+E" 'grep -qx "alt+cmd+e client.key.forward" <<< "$keys"'
+  check "binds Super+Alt+Y on Linux" 'grep -qx "alt+cmd+y client.key.forward" <<< "$keys"'
 fi
 
 exit $FAIL
