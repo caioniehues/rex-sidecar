@@ -184,6 +184,32 @@ local function changes(ctx)
   }
 end
 
+local function recent(ctx)
+  local agent = agent_for(ctx.block_id)
+  local dir = cwd(agent)
+  local items = {}
+  for path in run({ ROOT .. "/bin/rex-sidecar-recent", dir }, dir):gmatch("[^\n]+") do
+    items[#items + 1] = { id = path, title = path }
+  end
+  if #items == 0 then
+    rex.log("info", "rex-sidecar: no files changed in the last hour in " .. dir)
+    return
+  end
+  local path = rex.ui.pick{ title = "Recent Files", placeholder = "Filter files changed in the last hour", items = items }
+  if not path then
+    return
+  end
+  local pick = rex.ui.pick{ title = path, items = {
+    { id = "view", title = "View", icon = "doc.text" },
+    { id = "send", title = "Send @" .. path, subtitle = "Type it into the agent's prompt", icon = "arrow.up" },
+  } }
+  if pick == "send" then
+    M.send(agent, "@" .. path .. " ")
+  elseif pick == "view" then
+    run({ "env", "REX_BLOCK=" .. agent, ROOT .. "/bin/rex-sidecar-open", dir .. "/" .. path }, dir)
+  end
+end
+
 function M.setup(opts)
   opts = opts or {}
   for k, v in pairs(defaults) do
@@ -209,6 +235,16 @@ function M.setup(opts)
     keywords = "git diff changes status send agent",
     run = function(ctx)
       return changes(ctx)
+    end,
+  }
+
+  rex.action{
+    name = "sidecar_recent",
+    title = "Sidecar: Recent Files",
+    category = "Sidecar",
+    keywords = "recent changed modified touched files send agent",
+    run = function(ctx)
+      return recent(ctx)
     end,
   }
 

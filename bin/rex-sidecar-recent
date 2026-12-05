@@ -1,0 +1,13 @@
+#!/bin/sh
+# Print the files under DIR that changed in the last hour, newest first, with
+# paths relative to DIR. In a git repository, ignored files are left out.
+set -eu
+
+cd "$1"
+since=$(($(date +%s) - 3600))
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  git ls-files -z --cached --others --exclude-standard
+else
+  find . -type f -not -path '*/.git/*' -print0 | sed -z 's|^\./||'
+fi | xargs -0r stat -c '%Y %n' 2>/dev/null |
+  awk -v since="$since" '$1 >= since' | sort -rn | cut -d' ' -f2- | head -50

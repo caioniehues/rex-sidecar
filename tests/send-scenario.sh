@@ -1,6 +1,7 @@
 #!/bin/bash
 set -u
 
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
 FIX=$(mktemp -d "${TMPDIR:-/tmp}/rsc.XXXX")/project
 mkdir -p "$FIX/src"
 printf 'a\nb\nc\n' > "$FIX/src/main.ts"
@@ -72,6 +73,18 @@ rex send-key -s "$S" -b "$Y" enter >/dev/null; sleep 0.5
 rex send-key -s "$S" -b "$Y" enter >/dev/null; sleep 2
 V=$(block viewer)
 check "renders Markdown with glow" 'cmdlines_in "$V" | grep -q "^glow "'
+
+touch -d '2 hours ago' "$FIX/src/main.ts"
+printf 'ignored.log\n' > "$FIX/.gitignore" && touch "$FIX/ignored.log"
+touch -d '10 minutes ago' "$FIX/README.md" && touch "$FIX/notes.md"
+recent=$("$ROOT/bin/rex-sidecar-recent" "$FIX" | tr '\n' ' ')
+echo "recent: $recent"
+check "lists files changed in the last hour, newest first" '[[ "$recent" == *"notes.md "*"README.md "* ]]'
+check "leaves out old and ignored files" '[[ "$recent" != *main.ts* && "$recent" != *ignored.log* ]]'
+for b in $(block viewer); do rex block close -s "$S" "$b" >/dev/null; done; sleep 0.5
+check "(setup) no viewer is open" '[ -z "$(block viewer)" ]'
+env -i HOME="$HOME" PATH="$PATH" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" REX_BLOCK="$A" "$ROOT/bin/rex-sidecar-open" "$FIX/notes.md" >/dev/null; sleep 1
+check "opens a viewer next to the agent from outside a terminal (Recent Files > View)" '[ -n "$(block viewer)" ]'
 
 key() { rex keymap --json | jq -r --arg a "$1" '.bindings[] | select(.action == $a) | .keys[0]'; }
 if [ "$(uname -s)" = Linux ]; then

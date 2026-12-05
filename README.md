@@ -29,6 +29,7 @@ update.
 | click / `Enter` | sidecar | Read the file in a viewer pane (`bat`, else `less`; Markdown with `glow`; images with `chafa`); `q` closes it |
 | `Space` | sidecar | Select files |
 | `@` | sidecar | Type the selected files as `@path` into the agent and copy them |
+| Sidecar: Recent Files | command palette | Pick a file changed in the last hour (git-ignored files left out): view it, or send `@path` |
 | `D` | sidecar | Open a drag window ([ripdrag](https://github.com/nik012003/ripdrag)) with the selected files; drop them on the agent pane or any app |
 | click `‹ path` | sidecar | Go up a level |
 
