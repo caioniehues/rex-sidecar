@@ -14,6 +14,10 @@ A=$(rex block list -s "$S" --json | jq -r '.blocks[0].block_id')
 sidecar() { rex block list -s "$S" --json | jq -r '.blocks[] | select(.label == "sidecar") | .block_id'; }
 FAIL=0
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; FAIL=1; fi; }
+paste() {
+  if command -v pbpaste >/dev/null 2>&1; then pbpaste; return; fi
+  WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-$(basename "$(ls -d "$XDG_RUNTIME_DIR"/wayland-[0-9]* | grep -v lock | head -1)")} wl-paste -n
+}
 
 rex do -s "$S" -b "$A" sidecar_open >/dev/null; sleep 3
 Y=$(sidecar)
@@ -25,7 +29,7 @@ line=$(rex capture -s "$S" -b "$A" | sed '/^[[:space:]]*$/d' | tail -1)
 echo "agent prompt: $line"
 check "types the selected files into the agent's prompt" '[[ "$line" == *"@notes.md @README.md "* ]]'
 check "does not press Enter" '[ "$(rex capture -s "$S" -b "$A" | grep -c "@notes.md")" = 1 ]'
-check "copies them" '[ "$(pbpaste)" = "@notes.md @README.md " ]'
+check "copies them" '[ "$(paste)" = "@notes.md @README.md " ]'
 
 rex do -s "$S" -b "$A" sidecar_open >/dev/null; sleep 1
 check "the same key closes it" '[ -z "$(sidecar)" ]'

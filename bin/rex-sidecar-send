@@ -13,7 +13,7 @@ for f in "$@"; do
   text="$text@$f "
 done
 
-printf %s "$text" | pbcopy 2>/dev/null || true
+printf %s "$text" | "$(dirname "$0")/rex-sidecar-copy" 2>/dev/null || true
 
 if [ -n "$main" ] && rex block inspect ${REX_SESSION:+-s "$REX_SESSION"} "$main" >/dev/null 2>&1; then
   rex send ${REX_SESSION:+-s "$REX_SESSION"} -b "$main" -- "$text" >/dev/null

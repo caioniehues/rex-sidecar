@@ -54,7 +54,7 @@ local function close(session_id, id)
 end
 
 function M.send(agent, text)
-  run({ "sh", "-c", 'printf %s "$1" | pbcopy', "sh", text })
+  run({ "sh", "-c", 'printf %s "$1" | "$2"', "sh", text, ROOT .. "/bin/rex-sidecar-copy" })
   if agent and alive(agent) then
     rex.block.call(T, "write", { block_id = agent, data = text })
     return true

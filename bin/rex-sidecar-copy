@@ -1,0 +1,17 @@
+#!/bin/sh
+# Copy stdin to the clipboard: wl-copy on Wayland, pbcopy on macOS, else xclip.
+# Rex terminals can lack WAYLAND_DISPLAY (a server started before the
+# compositor), so look for the compositor's socket when it is unset.
+set -eu
+
+if command -v wl-copy >/dev/null 2>&1; then
+  if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+    for s in "$XDG_RUNTIME_DIR"/wayland-[0-9]*; do
+      [ -S "$s" ] && { WAYLAND_DISPLAY=${s##*/}; export WAYLAND_DISPLAY; break; }
+    done
+  fi
+  [ -n "${WAYLAND_DISPLAY:-}" ] && exec wl-copy
+fi
+command -v pbcopy >/dev/null 2>&1 && exec pbcopy
+command -v xclip >/dev/null 2>&1 && exec xclip -selection clipboard
+exit 1
